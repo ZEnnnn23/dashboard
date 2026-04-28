@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Brain – Fadil</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f1f0ec;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #a0a09c;
+    --blue: #378ADD;
+    --blue-bg: #E6F1FB;
+    --blue-text: #185FA5;
+    --green: #639922;
+    --green-bg: #EAF3DE;
+    --green-text: #3B6D11;
+    --amber: #EF9F27;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --red: #E24B4A;
+    --red-bg: #FCEBEB;
+    --red-text: #A32D2D;
+    --gray-bg: #F1EFE8;
+    --gray-text: #5F5E5A;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --surface: #242422;
+      --surface2: #2e2e2b;
+      --border: rgba(255,255,255,0.08);
+      --text: #f0efe9;
+      --text2: #a0a09c;
+      --text3: #6b6b67;
+      --blue-bg: #0c447c;
+      --blue-text: #B5D4F4;
+      --green-bg: #27500A;
+      --green-text: #C0DD97;
+      --amber-bg: #633806;
+      --amber-text: #FAC775;
+      --red-bg: #791F1F;
+      --red-text: #F7C1C1;
+      --gray-bg: #444441;
+      --gray-text: #D3D1C7;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; }
+
+  /* Setup banner */
+  .setup-banner {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .setup-banner.show { display: block; }
+  .setup-banner h3 { font-size: 14px; font-weight: 500; color: var(--amber-text); margin-bottom: 0.5rem; }
+  .setup-banner p { font-size: 13px; color: var(--amber-text); line-height: 1.6; }
+  .setup-banner code { background: rgba(0,0,0,0.1); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+  /* Token input */
+  .token-section {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .token-section label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .token-row { display: flex; gap: 8px; }
+  .token-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    outline: none;
+  }
+  .token-input:focus { border-color: var(--blue); }
+  .btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-sm {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .token-hint { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+  /* Header */
+  .header { margin-bottom: 1.5rem; }
+  .header-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); font-family: 'Space Mono', monospace; margin-bottom: 4px; }
+  .header-title { font-size: 28px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .header-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .last-sync { font-size: 11px; color: var(--text3); font-family: 'Space Mono', monospace; }
+
+  /* Grid */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 1rem; }
+  @media (max-width: 600px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .metric-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+  }
+  .metric-label { font-size: 11px; color: var(--text2); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  .metric-value { font-family: 'Space Mono', monospace; font-size: 26px; font-weight: 700; color: var(--text); }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-gray { background: var(--gray-bg); color: var(--gray-text); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-red { background: var(--red-bg); color: var(--red-text); }
+
+  /* Habit */
+  .habit-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .habit-row:last-child { border-bottom: none; }
+  .habit-name { font-size: 13px; color: var(--text); flex: 1; }
+  .habit-dots { display: flex; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-on { background: var(--green); }
+  .dot-off { background: var(--border); border: 0.5px solid var(--border); }
+  .habit-count { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); min-width: 30px; text-align: right; }
+
+  /* Deadline */
+  .deadline-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .deadline-row:last-child { border-bottom: none; }
+  .deadline-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .deadline-info { flex: 1; }
+  .deadline-name { font-size: 13px; color: var(--text); }
+  .deadline-matkul { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .deadline-date { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  /* Skill */
+  .skill-row { margin-bottom: 13px; }
+  .skill-row:last-child { margin-bottom: 0; }
+  .skill-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .skill-name { font-size: 13px; color: var(--text); }
+  .skill-level { font-size: 11px; color: var(--text3); }
+  .bar-bg { background: var(--surface2); border-radius: 20px; height: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 20px; }
+
+  /* Project */
+  .project-item { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 8px; }
+  .project-item:last-child { margin-bottom: 0; }
+  .project-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .project-stack { font-size: 11px; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+  .project-footer { display: flex; align-items: center; justify-content: space-between; }
+
+  /* SINTA */
+  .sinta-row { padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .sinta-row:last-child { border-bottom: none; }
+  .sinta-title { font-size: 12px; color: var(--text); line-height: 1.5; margin-bottom: 5px; }
+  .sinta-footer { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Nilai */
+  .nilai-row { display: flex; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--border); gap: 10px; }
+  .nilai-row:last-child { border-bottom: none; }
+  .nilai-name { font-size: 12px; color: var(--text); flex: 1; }
+  .nilai-sks { font-size: 11px; color: var(--text3); width: 30px; text-align: center; }
+  .nilai-grade { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; width: 30px; text-align: center; }
+
+  .divider { height: 0.5px; background: var(--border); margin: 0.75rem 0; }
+
+  /* Loading */
+  .loading { text-align: center; padding: 2rem; color: var(--text3); font-size: 13px; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; margin-bottom: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty { font-size: 12px; color: var(--text3); text-align: center; padding: 1rem 0; }
+
+  .refresh-btn { background: none; border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 4px 10px; font-size: 11px; color: var(--text2); cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .refresh-btn:hover { background: var(--surface2); }
+
+  .footer { text-align: center; font-size: 11px; color: var(--text3); margin-top: 1.5rem; font-family: 'Space Mono', monospace; }
+
+  /* Matkul tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border); color: var(--text2); background: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Setup Banner -->
+  <div class="setup-banner show" id="setupBanner">
+    <h3>Setup diperlukan — ikuti langkah berikut:</h3>
+    <p>
+      1. Buka <strong>notion.so/my-integrations</strong> → klik <strong>"New integration"</strong><br>
+      2. Beri nama (misal: "My Dashboard"), pilih workspace-mu, klik Submit<br>
+      3. Copy <strong>Internal Integration Token</strong> (dimulai dengan <code>ntn_</code> atau <code>secret_</code>)<br>
+      4. Di Notion, buka tiap database → klik <strong>⋯ → Connections → tambahkan integrasi-mu</strong><br>
+      5. Paste token di bawah lalu klik Connect
+    </p>
+  </div>
+
+  <!-- Token input -->
+  <div class="token-section" id="tokenSection">
+    <label>Notion Integration Token</label>
+    <div class="token-row">
+      <input type="password" class="token-input" id="tokenInput" placeholder="ntn_xxxxxxxxxxxxxxxxxxxx" />
+      <button class="btn" onclick="connectNotion()">Connect</button>
+    </div>
+    <div class="token-hint">Token disimpan di browser-mu saja, tidak dikirim ke server manapun selain Notion.</div>
+  </div>
+
+  <!-- Dashboard (hidden until connected) -->
+  <div id="dashboard" style="display:none;">
+
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div class="header-eyebrow">Second Brain</div>
+          <div class="header-title">Fadil's Dashboard</div>
+          <div class="header-sub">D4 Manajemen Informatika · UNESA · Semester 2</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="last-sync" id="lastSync">–</span>
+          <button class="refresh-btn" onclick="loadAll()">Refresh</button>
+          <button class="btn-sm" onclick="disconnect()">Ganti token</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metric cards -->
+    <div class="grid-4">
+      <div class="metric-card">
+        <div class="metric-label">IPK Sem 1</div>
+        <div class="metric-value">3.92</div>
+        <div class="metric-sub">18 SKS</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Semester ini</div>
+        <div class="metric-value">20</div>
+        <div class="metric-sub">SKS · 10 matkul</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Habit hari ini</div>
+        <div class="metric-value" id="habitToday">–</div>
+        <div class="metric-sub">dari 3 kebiasaan</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Deadline aktif</div>
+        <div class="metric-value" id="deadlineCount">–</div>
+        <div class="metric-sub">tugas belum selesai</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Habit Tracker -->
+      <div class="card">
+        <div class="section-label">Habit tracker — 7 hari terakhir</div>
+        <div id="habitSection"><div class="loading"><div class="spinner"></div><br>Memuat...</div></div>
+      </div>
+
+      <!-- Deadline -->
+      <div class="card">
+        <div class="section-label">Deadline terdekat</div>
+        <div id="deadlineSection"><div class="loading"><div class="spinner"></div><br>Memuat...</div></div>
+      </div>
+
+    </div>
+
+    <!-- Skill Roadmap -->
+    <div class="card">
+      <div class="section-label">Skill roadmap</div>
+      <div id="skillSection"><div class="loading"><div class="spinner"></div><br>Memuat...</div></div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Portfolio -->
+      <div class="card">
+        <div class="section-label">Portfolio</div>
+        <div id="portfolioSection"><div class="loading"><div class="spinner"></div><br>Memuat...</div></div>
+      </div>
+
+      <!-- SINTA -->
+      <div class="card">
+        <div class="section-label">SINTA 2 — topik kandidat</div>
+        <div id="sintaSection"><div class="loading"><div class="spinner"></div><br>Memuat...</div></div>
+      </div>
+
+    </div>
+
+    <!-- Nilai -->
+    <div class="card">
+      <div class="section-label">Nilai & matkul</div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterNilai('Semester 2', this)">Semester 2</button>
+        <button class="tab" onclick="filterNilai('Semester 1', this)">Semester 1</button>
+      </div>
+      <div id="nilaiSection"><div class="loading"><div class="spinner"></div><br>Memuat...</div></div>
+    </div>
+
+  </div>
+
+  <div class="footer" id="footer">Second Brain Dashboard · Data dari Notion</div>
+
+</div>
+
+<script>
+// ===== CONFIG — Ganti dengan ID database milikmu =====
+const DB_IDS = {
+  habit:     '2fb8a808-1acb-4da9-8fbc-094524aaafeb',
+  deadline:  'f3596ea2-4c45-4f38-ac72-930a51fb2422',
+  skill:     'f1a51e28-2ba9-4a34-a7a6-36b4cc32a612',
+  portfolio: 'ee736d93-5028-44f0-a34e-a78fb8d8e8d5',
+  sinta:     'c470d4b2-39bc-45bc-81a4-2e267a26c88b',
+  nilai:     '9c09d364-c34a-4908-af7a-962998dc58c6'
+};
+
+const NOTION_BASE = 'https://api.notion.com/v1';
+const NOTION_VERSION = '2022-06-28';
+
+let TOKEN = localStorage.getItem('notion_token') || '';
+let allNilai = [];
+let currentSemester = 'Semester 2';
+
+// ===== INIT =====
+window.onload = () => {
+  if (TOKEN) {
+    document.getElementById('tokenInput').value = TOKEN;
+    showDashboard();
+    loadAll();
+  }
+};
+
+function connectNotion() {
+  const val = document.getElementById('tokenInput').value.trim();
+  if (!val) return alert('Masukkan token dulu!');
+  TOKEN = val;
+  localStorage.setItem('notion_token', TOKEN);
+  showDashboard();
+  loadAll();
+}
+
+function disconnect() {
+  TOKEN = '';
+  localStorage.removeItem('notion_token');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('tokenSection').style.display = 'block';
+  document.getElementById('setupBanner').classList.add('show');
+  document.getElementById('tokenInput').value = '';
+}
+
+function showDashboard() {
+  document.getElementById('setupBanner').classList.remove('show');
+  document.getElementById('tokenSection').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+}
+
+// ===== NOTION API (via allorigins proxy for CORS) =====
+async function queryDB(dbId, body = {}) {
+  const url = `https://corsproxy.io/?url=${encodeURIComponent(NOTION_BASE + '/databases/' + dbId + '/query')}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + TOKEN,
+      'Notion-Version': NOTION_VERSION
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('API error ' + res.status);
+  return res.json();
+}
+
+// ===== LOAD ALL =====
+async function loadAll() {
+  const now = new Date();
+  document.getElementById('lastSync').textContent = 'Sync: ' + now.toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'});
+  await Promise.allSettled([
+    loadHabit(),
+    loadDeadline(),
+    loadSkill(),
+    loadPortfolio(),
+    loadSinta(),
+    loadNilai()
+  ]);
+}
+
+// ===== HABIT =====
+async function loadHabit() {
+  try {
+    const today = new Date();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      days.push(d.toLocaleDateString('id-ID', {weekday:'short', day:'numeric'}));
+    }
+
+    const data = await queryDB(DB_IDS.habit, {
+      sorts: [{ property: 'Tanggal', direction: 'descending' }],
+      page_size: 7
+    });
+
+    const pages = data.results || [];
+    const habits = ['Belajar Data 📊', 'Gitar 🎸', 'Bahasa Inggris 🇬🇧'];
+    const habitNames = ['Belajar Data', 'Gitar', 'Bahasa Inggris'];
+    const rows = pages.slice(0, 7).reverse();
+
+    let todayDone = 0;
+    let html = '';
+
+    habits.forEach((key, hi) => {
+      const dots = rows.map(r => {
+        const checked = r.properties[key]?.checkbox || false;
+        return `<div class="dot ${checked ? 'dot-on' : 'dot-off'}"></div>`;
+      }).join('');
+      const count = rows.filter(r => r.properties[key]?.checkbox).length;
+      if (hi === 0 && rows.length > 0) {
+        const lastRow = rows[rows.length - 1];
+        if (lastRow.properties[key]?.checkbox) todayDone++;
+      }
+      html += `<div class="habit-row">
+        <span class="habit-name">${habitNames[hi]}</span>
+        <div class="habit-dots">${dots}</div>
+        <span class="habit-count">${count}/${rows.length}</span>
+      </div>`;
+    });
+
+    // Count today's habits
+    if (rows.length > 0) {
+      const last = rows[rows.length - 1];
+      todayDone = habits.filter(k => last.properties[k]?.checkbox).length;
+    }
+
+    document.getElementById('habitToday').textContent = todayDone;
+    html += `<div class="divider"></div>
+      <div style="font-size:11px;color:var(--text3);">Tiap baris = 1 entry di Notion (isi manual atau otomatis)</div>`;
+    document.getElementById('habitSection').innerHTML = html || '<div class="empty">Belum ada data habit</div>';
+  } catch (e) {
+    document.getElementById('habitSection').innerHTML = `<div class="empty">Gagal memuat — cek koneksi Notion</div>`;
+    console.error('habit', e);
+  }
+}
+
+// ===== DEADLINE =====
+async function loadDeadline() {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    const data = await queryDB(DB_IDS.deadline, {
+      filter: {
+        and: [
+          { property: 'Status', select: { does_not_equal: 'Dikumpulkan' } },
+          { property: 'Status', select: { does_not_equal: 'Selesai' } }
+        ]
+      },
+      sorts: [{ property: 'Deadline', direction: 'ascending' }],
+      page_size: 6
+    });
+
+    const pages = data.results || [];
+    document.getElementById('deadlineCount').textContent = pages.length;
+
+    if (!pages.length) {
+      document.getElementById('deadlineSection').innerHTML = '<div class="empty">Tidak ada deadline aktif</div>';
+      return;
+    }
+
+    const now = new Date();
+    let html = pages.map(p => {
+      const name = p.properties['Tugas']?.title?.[0]?.plain_text || 'Tanpa judul';
+      const matkul = p.properties['Matkul']?.select?.name || '';
+      const deadlineStr = p.properties['Deadline']?.date?.start;
+      const status = p.properties['Status']?.select?.name || '';
+      let dateLabel = '–';
+      let dotColor = 'var(--text3)';
+
+      if (deadlineStr) {
+        const dl = new Date(deadlineStr);
+        const diff = Math.ceil((dl - now) / (1000*60*60*24));
+        if (diff < 0) { dateLabel = 'Terlambat'; dotColor = 'var(--red)'; }
+        else if (diff === 0) { dateLabel = 'Hari ini'; dotColor = 'var(--red)'; }
+        else if (diff <= 3) { dateLabel = diff + ' hari'; dotColor = 'var(--red)'; }
+        else if (diff <= 7) { dateLabel = diff + ' hari'; dotColor = 'var(--amber)'; }
+        else { dateLabel = diff + ' hari'; dotColor = 'var(--green)'; }
+      }
+
+      return `<div class="deadline-row">
+        <div class="deadline-dot" style="background:${dotColor};"></div>
+        <div class="deadline-info">
+          <div class="deadline-name">${name}</div>
+          ${matkul ? `<div class="deadline-matkul">${matkul}</div>` : ''}
+        </div>
+        <span class="deadline-date">${dateLabel}</span>
+      </div>`;
+    }).join('');
+
+    document.getElementById('deadlineSection').innerHTML = html;
+  } catch (e) {
+    document.getElementById('deadlineSection').innerHTML = '<div class="empty">Gagal memuat</div>';
+    console.error('deadline', e);
+  }
+}
+
+// ===== SKILL =====
+async function loadSkill() {
+  try {
+    const data = await queryDB(DB_IDS.skill, {
+      sorts: [{ property: 'Kategori', direction: 'ascending' }]
+    });
+
+    const pages = data.results || [];
+    if (!pages.length) {
+      document.getElementById('skillSection').innerHTML = '<div class="empty">Belum ada data skill</div>';
+      return;
+    }
+
+    const levelMap = { '🔴 Belum': 5, '🟡 Dasar': 35, '🟠 Menengah': 65, '🟢 Mahir': 90 };
+    const colorMap = {
+      '🔴 Belum': 'var(--border)',
+      '🟡 Dasar': '#639922',
+      '🟠 Menengah': '#378ADD',
+      '🟢 Mahir': '#1D9E75'
+    };
+
+    const left = pages.slice(0, Math.ceil(pages.length / 2));
+    const right = pages.slice(Math.ceil(pages.length / 2));
+
+    const renderSkill = (arr) => arr.map(p => {
+      const name = p.properties['Skill']?.title?.[0]?.plain_text || '–';
+      const level = p.properties['Level Sekarang']?.select?.name || '🔴 Belum';
+      const target = p.properties['Target Level']?.select?.name || '';
+      const pct = levelMap[level] || 5;
+      const color = colorMap[level] || 'var(--border)';
+      return `<div class="skill-row">
+        <div class="skill-header">
+          <span class="skill-name">${name}</span>
+          <span class="skill-level">${level.replace(/[🔴🟡🟠🟢]/g,'').trim()} → ${target.replace(/[🔴🟡🟠🟢]/g,'').trim()}</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('skillSection').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem;">
+        <div>${renderSkill(left)}</div>
+        <div>${renderSkill(right)}</div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:12px;font-size:11px;color:var(--text3);flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#378ADD;display:inline-block;"></span>Sedang belajar</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#639922;display:inline-block;"></span>Background kuat</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--border);display:inline-block;"></span>Belum mulai</span>
+      </div>`;
+  } catch (e) {
+    document.getElementById('skillSection').innerHTML = '<div class="empty">Gagal memuat</div>';
+    console.error('skill', e);
+  }
+}
+
+// ===== PORTFOLIO =====
+async function loadPortfolio() {
+  try {
+    const data = await queryDB(DB_IDS.portfolio, {
+      sorts: [{ property: 'Status', direction: 'ascending' }]
+    });
+
+    const pages = data.results || [];
+    if (!pages.length) {
+      document.getElementById('portfolioSection').innerHTML = '<div class="empty">Belum ada project</div>';
+      return;
+    }
+
+    const statusBadge = {
+      '🔨 Ongoing': 'badge-amber',
+      '✅ Selesai': 'badge-green',
+      '⏸️ Pause': 'badge-gray',
+      '🌱 Ide': 'badge-gray'
+    };
+    const katBadge = {
+      'IoT': 'badge-blue',
+      'Data Science': 'badge-blue',
+      'Web': 'badge-blue',
+      'Akademik': 'badge-gray'
+    };
+
+    const html = pages.map(p => {
+      const name = p.properties['Nama Project']?.title?.[0]?.plain_text || '–';
+      const status = p.properties['Status']?.select?.name || '';
+      const kat = p.properties['Kategori']?.select?.name || '';
+      const stack = p.properties['Tech Stack']?.rich_text?.[0]?.plain_text || '';
+      return `<div class="project-item">
+        <div class="project-name">${name}</div>
+        ${stack ? `<div class="project-stack">${stack}</div>` : ''}
+        <div class="project-footer">
+          <span class="badge ${katBadge[kat] || 'badge-gray'}">${kat}</span>
+          <span class="badge ${statusBadge[status] || 'badge-gray'}">${status.replace(/[🔨✅⏸🌱]/g,'').trim()}</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('portfolioSection').innerHTML = html;
+  } catch (e) {
+    document.getElementById('portfolioSection').innerHTML = '<div class="empty">Gagal memuat</div>';
+    console.error('portfolio', e);
+  }
+}
+
+// ===== SINTA =====
+async function loadSinta() {
+  try {
+    const data = await queryDB(DB_IDS.sinta, {
+      sorts: [{ property: 'Prioritas', direction: 'ascending' }]
+    });
+
+    const pages = data.results || [];
+    if (!pages.length) {
+      document.getElementById('sintaSection').innerHTML = '<div class="empty">Belum ada topik</div>';
+      return;
+    }
+
+    const priBadge = { '🔴 Utama': 'badge-red', '🟡 Cadangan': 'badge-amber', '🟢 Parkir': 'badge-gray' };
+    const jurnalBadge = { 'RESTI': 'badge-green', 'KINETIK': 'badge-blue', 'JINITA': 'badge-amber' };
+
+    const html = pages.map(p => {
+      const title = p.properties['Topik']?.title?.[0]?.plain_text || '–';
+      const pri = p.properties['Prioritas']?.select?.name || '';
+      const jurnal = p.properties['Target Jurnal']?.select?.name || '';
+      const status = p.properties['Status']?.select?.name || '';
+      return `<div class="sinta-row">
+        <div class="sinta-title">${title}</div>
+        <div class="sinta-footer">
+          <span class="badge ${priBadge[pri] || 'badge-gray'}">${pri.replace(/[🔴🟡🟢]/g,'').trim()}</span>
+          ${jurnal ? `<span class="badge ${jurnalBadge[jurnal] || 'badge-gray'}">${jurnal}</span>` : ''}
+          ${status ? `<span class="badge badge-gray">${status.replace(/[💡📝✍🔍📤✅❌️]/g,'').trim()}</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('sintaSection').innerHTML = html;
+  } catch (e) {
+    document.getElementById('sintaSection').innerHTML = '<div class="empty">Gagal memuat</div>';
+    console.error('sinta', e);
+  }
+}
+
+// ===== NILAI =====
+async function loadNilai() {
+  try {
+    const data = await queryDB(DB_IDS.nilai, {
+      sorts: [{ property: 'Semester', direction: 'descending' }, { property: 'Matkul', direction: 'ascending' }]
+    });
+    allNilai = data.results || [];
+    renderNilai(currentSemester);
+  } catch (e) {
+    document.getElementById('nilaiSection').innerHTML = '<div class="empty">Gagal memuat</div>';
+    console.error('nilai', e);
+  }
+}
+
+function filterNilai(sem, btn) {
+  currentSemester = sem;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderNilai(sem);
+}
+
+function renderNilai(sem) {
+  const filtered = allNilai.filter(p => p.properties['Semester']?.select?.name === sem);
+  if (!filtered.length) {
+    document.getElementById('nilaiSection').innerHTML = '<div class="empty">Tidak ada data</div>';
+    return;
+  }
+
+  const gradeColor = { 'A': 'var(--green)', 'A-': '#639922', 'B+': 'var(--amber)', 'B': 'var(--amber)', 'Ongoing': 'var(--blue)' };
+
+  const html = filtered.map(p => {
+    const name = p.properties['Matkul']?.title?.[0]?.plain_text || '–';
+    const sks = p.properties['SKS']?.number || 0;
+    const nilai = p.properties['Nilai']?.select?.name || '–';
+    const jenis = p.properties['Jenis']?.select?.name || '';
+    const color = gradeColor[nilai] || 'var(--text3)';
+    return `<div class="nilai-row">
+      <span class="nilai-name">${name} ${jenis === 'Praktikum' ? '<span style="font-size:10px;color:var(--text3);">(Prak)</span>' : ''}</span>
+      <span class="nilai-sks" style="color:var(--text3);">${sks} sks</span>
+      <span class="nilai-grade" style="color:${color};">${nilai}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('nilaiSection').innerHTML = html;
+}
+</script>
+</body>
+</html>
