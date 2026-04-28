@@ -370,7 +370,7 @@ const DB_IDS = {
   nilai:     '9c09d364-c34a-4908-af7a-962998dc58c6'
 };
 
-const NOTION_BASE = 'https://api.notion.com/v1';
+const WORKER_URL = 'https://super-wind-1d23.fadhillah-hafiz507.workers.dev/';
 const NOTION_VERSION = '2022-06-28';
 
 let TOKEN = localStorage.getItem('notion_token') || '';
@@ -410,17 +410,12 @@ function showDashboard() {
   document.getElementById('dashboard').style.display = 'block';
 }
 
-// ===== NOTION API (via allorigins proxy for CORS) =====
+// ===== NOTION API via Cloudflare Worker =====
 async function queryDB(dbId, body = {}) {
-  const url = `https://corsproxy.io/?url=${encodeURIComponent(NOTION_BASE + '/databases/' + dbId + '/query')}`;
-  const res = await fetch(url, {
+  const res = await fetch(WORKER_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + TOKEN,
-      'Notion-Version': NOTION_VERSION
-    },
-    body: JSON.stringify(body)
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dbId, body, token: TOKEN })
   });
   if (!res.ok) throw new Error('API error ' + res.status);
   return res.json();
